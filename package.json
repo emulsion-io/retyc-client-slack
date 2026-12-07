@@ -4,7 +4,7 @@
   "description": "Application Slack pour Retyc Paste",
   "scripts": {
     "test": "node --test",
-    "start": "node --env-file=.env app.mjs"
+    "start": "node app.mjs"
   },
   "type": "module",
   "dependencies": {
