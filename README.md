@@ -1,6 +1,6 @@
 ﻿# Retyc pour Slack
 
-La commande `/retyc` permet de partager un texte dans un canal Slack sous forme de lien valable une heure. Slack reçoit le texte de la commande, puis le bot le chiffre avant de l’envoyer au service Retyc Paste.
+La commande `/retyc` permet de partager un texte dans un canal Slack sous forme de lien temporaire. Slack reçoit le texte de la commande, puis le bot le chiffre avant de l’envoyer au service Retyc Paste.
 
 ## Créer l’application dans Slack
 
@@ -22,6 +22,10 @@ Sur la machine qui héberge le bot, installe Node.js 20.12 ou supérieur. La con
 1. Depuis le dossier du projet, lance `npm ci`.
 2. Copie [.env.example](.env.example) vers `.env` et renseigne les deux jetons obtenus dans Slack.
 3. Lance `npm start`. Le message « Retyc connecté à Slack » confirme le démarrage.
+
+## Durée de validité
+
+Dans le fichier `.env` du bot, `RETYC_EXPIRES_IN=1h` donne aux nouveaux liens une durée de vie d’une heure à compter de leur création. Le service Retyc accepte actuellement `15m`, `1h`, `4h` et `1d`. Après avoir changé la valeur, redémarre le bot. Chaque message Slack indique la date et l’heure d’expiration du paste.
 
 ## Partager un texte
 
