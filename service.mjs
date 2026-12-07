@@ -1,10 +1,9 @@
 ﻿import { TooLargeError } from '@retyc/paste';
 
 export async function handleRetyc({ command, ack, respond, client }, retyc) {
-  // Le marqueur isolé /n permet de saisir plusieurs lignes depuis la commande Slack.
-  const text = command.text.replace(/(^|[ \t])\/n(?=[ \t]|$)[ \t]?/gm, '\n');
+  const { text } = command;
   if (!text.trim()) {
-    await ack({ response_type: 'ephemeral', text: 'Utilise `/retyc mon message`. Pour plusieurs lignes : `/retyc première ligne /n seconde ligne`.' });
+    await ack({ response_type: 'ephemeral', text: 'Utilise `/retyc mon message`.' });
     return;
   }
   await ack();

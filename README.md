@@ -1,17 +1,41 @@
-# Retyc pour Slack
+﻿# Retyc pour Slack
 
-Tape `/retyc mon message` dans une conversation pour créer un paste valable une heure. Pour saisir plusieurs lignes, utilise `/retyc première ligne /n seconde ligne`.
+La commande `/retyc` permet de partager un texte dans un canal Slack sous forme de lien valable une heure. Slack reçoit le texte de la commande, puis le bot le chiffre avant de l’envoyer au service Retyc Paste.
 
-Slack reçoit le texte de la commande. Le bot le chiffre avant de l’envoyer à Retyc, puis publie le lien dans le canal. Invite le bot dans le canal pour lui permettre de publier. Si Slack refuse la publication, tu reçois le lien en privé.
+## Créer l’application dans Slack
 
-## Démarrage
+1. Ouvre [la gestion des applications Slack](https://api.slack.com/apps) et sélectionne **Create New App**, puis **From a manifest**.
+2. Choisis l’espace de travail où utiliser Retyc. Dans l’onglet **JSON**, colle le contenu du fichier [manifest.json](manifest.json).
+3. Clique sur **Next**, vérifie le récapitulatif et confirme avec **Create**. Le manifeste déclare la commande `/retyc`, configure les boutons des messages et active le Socket Mode.
 
-1. Installe Node.js 20.12 ou supérieur, puis lance `npm ci`.
-2. Crée un fichier `.env` à partir de `.env.example`. Renseigne `SLACK_APP_TOKEN` (jeton d’application) et `SLACK_BOT_TOKEN` (jeton du bot).
-3. Lance `npm start` et garde une seule instance du bot en cours d’exécution.
+## Obtenir les deux jetons
 
-Le bot ouvre une connexion sortante vers Slack en Socket Mode. Il fonctionne sur un serveur sans interface graphique ni port entrant.
+| Variable du fichier `.env` | Où trouver sa valeur dans les réglages de l’application Slack |
+| --- | --- |
+| `SLACK_APP_TOKEN` | Dans **Basic Information → App-Level Tokens**, clique sur **Generate Token and Scopes**. Donne un nom au jeton, ajoute la permission `connections:write`, puis clique sur **Generate**. Copie le jeton commençant par `xapp-`. |
+| `SLACK_BOT_TOKEN` | Dans **OAuth & Permissions**, clique sur **Install to Workspace** et autorise l’installation. De retour sur cette page, copie le **Bot User OAuth Token** commençant par `xoxb-`. |
+
+## Démarrer le bot
+
+Sur la machine qui héberge le bot, installe Node.js 20.12 ou supérieur. La connexion à Slack est sortante et fonctionne sans URL publique. [Documentation Slack sur le Socket Mode](https://docs.slack.dev/apis/events-api/using-socket-mode/)
+
+1. Depuis le dossier du projet, lance `npm ci`.
+2. Copie [.env.example](.env.example) vers `.env` et renseigne les deux jetons obtenus dans Slack.
+3. Lance `npm start`. Le message « Retyc connecté à Slack » confirme le démarrage.
+
+## Partager un texte
+
+Dans le canal souhaité, invite le bot avec `/invite @Retyc`, puis envoie une commande comme celle-ci :
+
+```text
+/retyc Rendez-vous à 14 h
+Salle du premier étage
+```
+
+Le bot publie un message avec trois boutons. **Ouvrir le paste** ouvre le texte dans le navigateur, **Afficher dans Slack** le montre uniquement à la personne qui clique, et **Lien à copier** lui affiche le lien de partage.
+
+Si Slack refuse la publication dans le canal, la personne qui a lancé la commande reçoit le lien en privé.
 
 ## Tests
 
-Lance `npm test`.
+Depuis le dossier du projet, lance `npm test`.
