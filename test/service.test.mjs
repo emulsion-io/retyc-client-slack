@@ -10,10 +10,12 @@ test('la commande publie uniquement le lien et conserve les sauts de ligne', asy
     command: { text: input, channel_id: 'C1' },
     ack: async () => events.push('ack'),
     client: { chat: { postMessage: async msg => events.push(msg) } }
-  }, { create: async (text, opts) => { events.push(text, opts); return { url }; } });
-  assert.deepEqual(events.slice(0, 3), ['ack', input, { expiresIn: '1h' }]);
+  }, { create: async (text, opts) => { events.push(text, opts); return { url, expiresAt: new Date(1800000000000) }; } }, '4h');
+  assert.deepEqual(events.slice(0, 3), ['ack', input, { expiresIn: '4h' }]);
   const msg = events[3];
   assert.equal(msg.channel, 'C1');
+  assert.match(msg.text, /<!date\^1800000000\^/);
+  assert.match(msg.blocks[0].text.text, /<!date\^1800000000\^/);
   assert.deepEqual(msg.blocks[1].elements.map(b => b.url ?? b.value), [url, url, url]);
 });
 

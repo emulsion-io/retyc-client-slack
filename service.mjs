@@ -1,6 +1,6 @@
 ﻿import { TooLargeError } from '@retyc/paste';
 
-export async function handleRetyc({ command, ack, respond, client }, retyc) {
+export async function handleRetyc({ command, ack, respond, client }, retyc, expiresIn = '1h') {
   const { text } = command;
   if (!text.trim()) {
     await ack({ response_type: 'ephemeral', text: 'Utilise `/retyc mon message`.' });
@@ -9,7 +9,7 @@ export async function handleRetyc({ command, ack, respond, client }, retyc) {
   await ack();
   let paste;
   try {
-    paste = await retyc.create(text, { expiresIn: '1h' });
+    paste = await retyc.create(text, { expiresIn });
   } catch (error) {
     await respond({ response_type: 'ephemeral', text: error instanceof TooLargeError
       ? 'Ce texte dépasse la taille maximale acceptée par Retyc.'
@@ -17,18 +17,21 @@ export async function handleRetyc({ command, ack, respond, client }, retyc) {
     return;
   }
   try {
-    await client.chat.postMessage({ channel: command.channel_id, ...pasteMessage(paste.url) });
+    await client.chat.postMessage({ channel: command.channel_id, ...pasteMessage(paste) });
   } catch {
-    await respond({ ...pasteMessage(paste.url, true), response_type: 'ephemeral' });
+    await respond({ ...pasteMessage(paste, true), response_type: 'ephemeral' });
   }
 }
 
-function pasteMessage(url, privateReply = false) {
+function pasteMessage({ url, expiresAt }, privateReply = false) {
+  const validity = expiresAt
+    ? `Expire le <!date^${Math.floor(expiresAt.getTime() / 1000)}^{date_short} à {time}|${expiresAt.toISOString()}>`
+    : 'Sans expiration';
   const note = privateReply ? '\n_Slack n’a pas confirmé le partage dans cette conversation._' : '';
   return {
-    text: 'Paste chiffré · Valable 1 h · <' + url + '|Ouvrir le paste>' + note,
+    text: `Paste chiffré · ${validity} · <${url}|Ouvrir le paste>${note}`,
     blocks: [
-      { type: 'section', text: { type: 'mrkdwn', text: ':lock: *Paste chiffré* · Valable 1 h' + note } },
+      { type: 'section', text: { type: 'mrkdwn', text: `:lock: *Paste chiffré* · ${validity}${note}` } },
       { type: 'actions', elements: [
         { type: 'button', text: { type: 'plain_text', text: 'Ouvrir le paste' }, action_id: 'retyc_open', url, style: 'primary' },
         { type: 'button', text: { type: 'plain_text', text: 'Afficher dans Slack' }, action_id: 'retyc_show_content', value: url },
