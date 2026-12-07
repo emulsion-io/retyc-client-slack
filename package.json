@@ -1,0 +1,22 @@
+{
+  "name": "retyc-client",
+  "version": "1.0.0",
+  "description": "Application Slack pour Retyc Paste",
+  "scripts": {
+    "test": "node --test",
+    "start": "node --env-file=.env app.mjs"
+  },
+  "type": "module",
+  "dependencies": {
+    "@retyc/paste": "0.2.0",
+    "@slack/bolt": "5.2.0"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=20.12"
+  },
+  "main": "app.mjs",
+  "devDependencies": {
+    "@slack/cli-hooks": "2.0.0"
+  }
+}
