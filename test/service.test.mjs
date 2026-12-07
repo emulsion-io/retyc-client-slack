@@ -5,12 +5,13 @@ import { handleRetyc, showPasteLink, showPasteContent } from '../service.mjs';
 test('la commande publie uniquement le lien et conserve les sauts de ligne', async () => {
   const events = [];
   const url = 'https://paste.retyc.com/p/test#key';
+  const input = 'un /n deux\ntrois https://exemple.net/n';
   await handleRetyc({
-    command: { text: 'un /n deux\ntrois https://exemple.net/n', channel_id: 'C1' },
+    command: { text: input, channel_id: 'C1' },
     ack: async () => events.push('ack'),
     client: { chat: { postMessage: async msg => events.push(msg) } }
   }, { create: async (text, opts) => { events.push(text, opts); return { url }; } });
-  assert.deepEqual(events.slice(0, 3), ['ack', 'un\ndeux\ntrois https://exemple.net/n', { expiresIn: '1h' }]);
+  assert.deepEqual(events.slice(0, 3), ['ack', input, { expiresIn: '1h' }]);
   const msg = events[3];
   assert.equal(msg.channel, 'C1');
   assert.deepEqual(msg.blocks[1].elements.map(b => b.url ?? b.value), [url, url, url]);
