@@ -10,7 +10,6 @@ export async function handleRetyc({ command, ack, respond, client }, retyc, expi
   let paste;
   try {
     paste = await retyc.create(text, { expiresIn });
-    console.info(`Retyc : durée demandée ${expiresIn}, expiration reçue ${paste.expiresAt?.toISOString() ?? 'aucune'}.`);
   } catch (error) {
     await respond({ response_type: 'ephemeral', text: error instanceof TooLargeError
       ? 'Ce texte dépasse la taille maximale acceptée par Retyc.'
